@@ -8,8 +8,10 @@
 #   tools/build.sh keygen               make the app signing key (once; keep it, outside the repo)
 #
 # Needs: a JDK (javac, java, keytool), the Android SDK (a platforms/android-*/android.jar, build-tools
-# with aapt2, d8, zipalign, apksigner), python3, zip, and HMG-API's source next to this folder
-# (HMGAPI_DIR, default ../HMG-API) for hmgapi-client, signing and the NEMESIS wrapper (only read).
+# with aapt2, d8, zipalign, apksigner), python3, zip, and HMG-API's source for hmgapi-client, signing
+# and the NEMESIS wrapper (only read): the release HMGAPI_TAG (default v1.1.0) taken with git archive
+# from the clone next to this folder (HMGAPI_REPO, default ../HMG-API) into build/hmgapi-<tag>, so
+# the clone's checkout doesn't matter; or a source tree given as HMGAPI_DIR.
 #   ANDROID_HOME  SDK (default: $HOME/Android, else Homebrew's android-commandlinetools)
 #   MOD_KEY       mod signing key (default ~/hmg-private/keys/ev6kr-mods.key, the wireless-carplay-kr author key)
 #   APP_KEY       APK signing key, PKCS12, password in <key without .p12>.pass
@@ -17,7 +19,21 @@
 set -e
 cd "$(dirname "$0")/.."
 ROOT=$PWD
-HMG=${HMGAPI_DIR:-$ROOT/../HMG-API}
+HMGAPI_TAG=${HMGAPI_TAG:-v1.1.0}
+if [ -n "$HMGAPI_DIR" ]; then
+    HMG=$HMGAPI_DIR
+else
+    HMG=$ROOT/build/hmgapi-$HMGAPI_TAG
+    if [ ! -f "$HMG/core/runtime/java/hmgapi/engine/Signing.java" ]; then
+        REPO=${HMGAPI_REPO:-$ROOT/../HMG-API}
+        git -C "$REPO" rev-parse -q --verify "refs/tags/$HMGAPI_TAG" >/dev/null \
+            || { echo "no tag $HMGAPI_TAG in the HMG-API clone at $REPO (git -C $REPO fetch --tags, or set HMGAPI_DIR)"; exit 1; }
+        rm -rf "$HMG.tmp" && mkdir -p "$HMG.tmp"
+        git -C "$REPO" archive "$HMGAPI_TAG" | tar -x -C "$HMG.tmp"
+        rm -rf "$HMG" && mv "$HMG.tmp" "$HMG"
+        echo "HMG-API $HMGAPI_TAG taken from $REPO into $HMG"
+    fi
+fi
 [ -f "$HMG/core/runtime/java/hmgapi/engine/Signing.java" ] || { echo "no HMG-API source at $HMG (set HMGAPI_DIR)"; exit 1; }
 HMG=$(cd "$HMG" && pwd)
 for s in "${ANDROID_HOME:-}" "$HOME/Android" /opt/homebrew/share/android-commandlinetools; do
