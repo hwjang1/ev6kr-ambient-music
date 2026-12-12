@@ -16,7 +16,10 @@
 ## 준비물
 
 - **국내형 기아 EV6**, 내비 소프트웨어 `CVEV.KOR.….260902`. 다른 차종이나 펌웨어에는 설치되지 않습니다.
-- [NEMESIS](https://github.com/xwtk/hmg_nemesis)와 [HMG-API](https://github.com/Open-HMG/HMG-API) 1.0.2
+- [NEMESIS](https://github.com/xwtk/hmg_nemesis)와 [HMG-API](https://github.com/Open-HMG/HMG-API): 0.3.0은 HMG-API 1.0.2와 NEMESIS 1.16.x에서 확인했습니다.
+  - **HMG-API 1.1.0 / NEMESIS 1.17.3**: 모드 코드와 `mod.json`은 바꿀 필요가 없습니다(1.1.0으로 컴파일 확인). 앱에 든 hmgapi-client도 1.1.0에서 추가만 있었습니다. 차에서는 아직 확인하지 않았습니다.
+  - HMG-API 1.1.0을 설치한 뒤에는 HMG-API 앱 › Settings › *Check the map on this car*를 한 번 누르고 재시작해야 앱 메뉴 타일과 ★ 항목(HMG-API 훅)이 나옵니다. 조명을 바꾸는 부분은 HMG-API 훅을 쓰지 않습니다.
+  - 1.1.0은 모드 앱의 휴대폰망(LTE) 사용을 막지만, 이 앱은 네트워크를 쓰지 않습니다.
 - 차량 설정 › 실내 무드 조명 › **'드라이브 모드 연동' 끄기**. 켜져 있으면 차가 커스텀 색을 무시하고 밝기만 바뀝니다.
 
 ## 동작 방식
@@ -140,7 +143,7 @@ tools/icons.sh          # art/glyph.svg에서 타일 아이콘 다시 만들기 
 
 필요한 것:
 - JDK와 Android SDK(build-tools의 aapt2, d8, zipalign, apksigner)
-- 옆 폴더의 HMG-API 소스(`../HMG-API`): hmgapi-client, 모드 서명, NEMESIS 패키지 생성에 쓰며 읽기만 합니다.
+- 옆 폴더의 HMG-API 클론(`../HMG-API`): 빌드는 그 클론에서 `v1.1.0` 태그(`HMGAPI_TAG`)를 `build/hmgapi-v1.1.0/`으로 꺼내 hmgapi-client, 모드 서명, NEMESIS 패키지 생성에 쓰며 읽기만 합니다. 소스 폴더를 직접 주려면 `HMGAPI_DIR`.
 - 모드 서명 키는 wireless-carplay-kr과 같은 `~/hmg-private/keys/ev6kr-mods.key`입니다.
 
 **앱 키와 모드 키는 백업해 두세요.** 키가 바뀌면 업데이트가 설치되지 않습니다.
